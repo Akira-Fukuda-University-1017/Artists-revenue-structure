@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>アーティスト音楽配信エコシステムガイド</title>
+<meta name="description" content="メジャー vs インディーズ、著作権・原盤権から収益計算まで。アーティスト視点の音楽配信完全ガイド。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg0:#050912;--bg1:#0A1020;--bg2:#111827;--bg3:#1C2535;--bg4:#26334A;
+  --artist:#00D4B8;--artist-d:rgba(0,212,184,.15);--artist-g:0 0 32px rgba(0,212,184,.3),0 0 64px rgba(0,212,184,.12);
+  --major:#A78BFA;--major-d:rgba(167,139,250,.15);
+  --indie:#34D399;--indie-d:rgba(52,211,153,.15);
+  --dsp:#60A5FA;--dsp-d:rgba(96,165,250,.15);
+  --amber:#FBBF24;--amber-d:rgba(251,191,36,.15);
+  --pink:#F472B6;--pink-d:rgba(244,114,182,.15);
+  --gold:#FCD34D;
+  --t0:#F1F5F9;--t1:#CBD5E1;--t2:#94A3B8;--t3:#64748B;--t4:#374151;
+  --b0:rgba(255,255,255,.05);--b1:rgba(255,255,255,.10);--b2:rgba(255,255,255,.18);
+  --fd:'Space Grotesk',sans-serif;--fb:'Noto Sans JP',sans-serif;--fm:'JetBrains Mono',monospace;
+  --r8:8px;--r12:12px;--r20:20px;--rf:9999px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:var(--bg0);color:var(--t0);font-family:var(--fb);line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}button{cursor:pointer;border:none;background:none;font:inherit;color:inherit}ul{list-style:none}
+
+.wrap{width:min(1160px,90vw);margin-inline:auto}
+.sec{padding-block:clamp(60px,8vw,110px)}
+.eyebrow{font-family:var(--fm);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--t3);display:block;margin-bottom:10px}
+.sec-title{font-family:var(--fd);font-size:clamp(1.7rem,3vw,2.5rem);font-weight:700;line-height:1.2;letter-spacing:-.02em}
+.sec-sub{font-size:1rem;color:var(--t1);margin-top:10px;max-width:54ch;line-height:1.75}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:var(--rf);border:1px solid var(--b1);font-family:var(--fm);font-size:.72rem;color:var(--artist);background:var(--artist-d);margin-bottom:24px}
+.dot{display:block;width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 2s infinite}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(5,9,18,.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--b0);transition:.3s}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:58px;width:min(1160px,90vw);margin-inline:auto}
+.nav-brand{font-family:var(--fd);font-size:.95rem;font-weight:700;color:var(--artist);display:flex;align-items:center;gap:8px;letter-spacing:-.01em}
+.nav-links{display:flex;gap:28px}
+.nav-links a{font-size:.82rem;color:var(--t3);transition:.2s;font-family:var(--fd);font-weight:500}
+.nav-links a:hover{color:var(--t0)}
+
+/* ── HERO ── */
+#hero{padding-top:120px;padding-bottom:clamp(60px,8vw,110px);position:relative;overflow:hidden}
+.hero-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% -5%,rgba(0,212,184,.09) 0%,transparent 65%);pointer-events:none}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at center top,black 0%,transparent 68%);pointer-events:none}
+.hero-title{font-family:var(--fd);font-size:clamp(2.2rem,5.5vw,4.2rem);font-weight:700;line-height:1.1;letter-spacing:-.03em;max-width:16ch;margin-bottom:18px}
+.hero-title .acc{color:var(--artist)}
+.hero-sub{font-size:clamp(.95rem,1.8vw,1.1rem);color:var(--t1);max-width:50ch;line-height:1.75;margin-bottom:44px}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);max-width:600px;border:1px solid var(--b1);border-radius:var(--r12);overflow:hidden;gap:1px;background:var(--b0)}
+.hstat{background:var(--bg2);padding:18px 22px}
+.hstat-val{font-family:var(--fm);font-size:1.7rem;font-weight:600;line-height:1;margin-bottom:4px}
+.hstat-val.c-major{color:var(--major)}.hstat-val.c-indie{color:var(--indie)}.hstat-val.c-pink{color:var(--pink)}
+.hstat-lbl{font-size:.75rem;color:var(--t3);font-family:var(--fd);line-height:1.4}
+.fiu{opacity:0;animation:fadeUp .65s ease forwards}
+.d1{animation-delay:.12s}.d2{animation-delay:.24s}.d3{animation-delay:.36s}
+
+/* ── ECOSYSTEM DIAGRAM ── */
+#ecosystem{background:var(--bg1)}
+.diag-wrap{background:var(--bg2);border:1px solid var(--b0);border-radius:var(--r20);padding:32px;margin-top:48px}
+.diag-toggle{display:flex;gap:4px;background:var(--bg3);border-radius:var(--rf);padding:4px;width:fit-content;margin-bottom:28px}
+.diag-toggle button{padding:7px 18px;border-radius:var(--rf);font-size:.82rem;font-family:var(--fd);font-weight:600;color:var(--t3);transition:.2s}
+.diag-toggle button.on{background:var(--bg4);color:var(--t0)}
+.diag-toggle button.on.m{color:var(--major)}.diag-toggle button.on.i{color:var(--indie)}
+.diag-svg{width:100%;height:auto;display:block;max-height:500px}
+.diag-legend{display:flex;gap:24px;flex-wrap:wrap;margin-top:18px;padding-top:18px;border-top:1px solid var(--b0)}
+.leg-item{display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--t3);font-family:var(--fm)}
+.leg-line{height:2px;width:22px;border-radius:2px}
+
+/* ── PATHS ── */
+#paths{background:var(--bg0)}
+.paths-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:48px}
+.pc{border-radius:var(--r20);padding:32px;border:1px solid var(--b0);background:var(--bg2);position:relative;overflow:hidden;transition:border-color .2s}
+.pc:hover{border-color:var(--b2)}
+.pc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.pc.pm::before{background:linear-gradient(90deg,var(--major),transparent)}
+.pc.pi::before{background:linear-gradient(90deg,var(--indie),transparent)}
+.pc-tag{display:inline-flex;align-items:center;gap:7px;padding:3px 12px;border-radius:var(--rf);font-family:var(--fm);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px}
+.tm{background:var(--major-d);color:var(--major)}.ti{background:var(--indie-d);color:var(--indie)}
+.pc-title{font-family:var(--fd);font-size:1.35rem;font-weight:700;margin-bottom:8px}
+.pc-desc{font-size:.87rem;color:var(--t1);margin-bottom:24px;line-height:1.65}
+.rev-block{background:var(--bg3);border-radius:var(--r12);padding:20px;margin-bottom:22px}
+.rb-label{font-size:.7rem;color:var(--t3);font-family:var(--fm);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px}
+.rb-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.rb-name{font-size:.78rem;color:var(--t2);min-width:90px;font-family:var(--fd)}
+.rb-track{flex:1;height:7px;background:var(--bg4);border-radius:var(--rf);overflow:hidden}
+.rb-fill{height:100%;border-radius:var(--rf);transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.fm-pct{background:linear-gradient(90deg,var(--major),#C4B5FD)}.fi-pct{background:linear-gradient(90deg,var(--indie),#6EE7B7)}
+.rb-val{font-family:var(--fm);font-size:.78rem;font-weight:600;min-width:50px;text-align:right}
+.pro-con-list{display:flex;flex-direction:column;gap:9px}
+.pci{display:flex;align-items:flex-start;gap:10px;font-size:.84rem;color:var(--t1)}
+.pci-icon{flex-shrink:0;font-size:.9rem;margin-top:2px}
+
+/* ── CALCULATOR ── */
+#calculator{background:var(--bg1)}
+.calc-wrap{background:var(--bg2);border:1px solid var(--b0);border-radius:var(--r20);padding:40px;margin-top:48px}
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.calc-h3{font-family:var(--fd);font-size:1.05rem;font-weight:700;margin-bottom:22px}
+.calc-group{margin-bottom:22px}
+.calc-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.85rem;color:var(--t2)}
+.calc-val{font-family:var(--fm);color:var(--artist);font-weight:600;font-size:.95rem}
+input[type=range]{width:100%;height:6px;-webkit-appearance:none;appearance:none;background:var(--bg4);border-radius:var(--rf);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--artist);cursor:pointer;box-shadow:0 0 0 4px var(--artist-d)}
+select{width:100%;padding:10px 14px;background:var(--bg3);border:1px solid var(--b1);border-radius:var(--r8);color:var(--t0);font-family:var(--fb);font-size:.88rem;outline:none;cursor:pointer}
+select:focus{border-color:var(--artist)}
+.calc-note{font-size:.72rem;color:var(--t3);margin-top:5px}
+.cres-card{background:var(--bg3);border:1px solid var(--b0);border-radius:var(--r12);padding:18px 20px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;transition:.2s}
+.cres-card:hover{border-color:var(--b1)}
+.cres-name{font-size:.88rem;font-weight:600;font-family:var(--fd)}
+.cres-sub{font-size:.72rem;color:var(--t3);margin-top:2px}
+.cres-amt{font-family:var(--fm);font-size:1.25rem;font-weight:700}
+.am{color:var(--major)}.ai{color:var(--indie)}.aj{color:var(--pink)}
+.calc-bar-wrap{background:var(--bg3);border-radius:var(--r12);padding:20px;margin-top:20px}
+.cb-title{font-size:.72rem;color:var(--t3);font-family:var(--fm);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px}
+.cb-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.cb-lbl{font-size:.78rem;color:var(--t2);min-width:54px;font-family:var(--fd)}
+.cb-track{flex:1;height:8px;background:var(--bg4);border-radius:var(--rf);overflow:hidden}
+.cb-fill{height:100%;border-radius:var(--rf);transition:width 1s ease}
+.calc-disc{font-size:.72rem;color:var(--t3);margin-top:16px;padding:10px 14px;border-radius:var(--r8);background:var(--bg3);border-left:3px solid var(--b1);line-height:1.6}
+
+/* ── RIGHTS ── */
+#rights{background:var(--bg0)}
+.rights-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:48px;margin-bottom:36px}
+.rc{border:1px solid var(--b0);border-radius:var(--r20);padding:30px;background:var(--bg2)}
+.rc-icon{width:46px;height:46px;border-radius:var(--r12);display:flex;align-items:center;justify-content:center;font-size:1.35rem;margin-bottom:18px}
+.rc.rca .rc-icon{background:var(--pink-d)}.rc.rcb .rc-icon{background:var(--amber-d)}
+.rc-title{font-family:var(--fd);font-size:1.15rem;font-weight:700;margin-bottom:4px}
+.rc-en{font-family:var(--fm);font-size:.68rem;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px}
+.rc-desc{font-size:.86rem;color:var(--t1);line-height:1.7;margin-bottom:18px}
+.rc-list{display:flex;flex-direction:column;gap:9px}
+.rc-li{display:flex;align-items:flex-start;gap:10px;font-size:.82rem;color:var(--t1)}
+.rc-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:8px}
+.rca .rc-dot{background:var(--pink)}.rcb .rc-dot{background:var(--amber)}
+.mgmt-section{background:var(--bg2);border:1px solid var(--b0);border-radius:var(--r20);padding:30px}
+.mgmt-title{font-family:var(--fd);font-size:1.05rem;font-weight:700;margin-bottom:22px}
+.mgmt-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mgmt-card{background:var(--bg3);border-radius:var(--r12);padding:20px;border:1px solid var(--b0)}
+.mgmt-name{font-family:var(--fd);font-size:1rem;font-weight:700;margin-bottom:4px}
+.mgmt-type{font-family:var(--fm);font-size:.68rem;color:var(--pink);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px}
+.mgmt-desc{font-size:.8rem;color:var(--t1);line-height:1.6}
+
+/* ── STREAMS ── */
+#streams{background:var(--bg1)}
+.str-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:48px}
+.strc{background:var(--bg2);border:1px solid var(--b0);border-radius:var(--r12);padding:24px;transition:.2s}
+.strc:hover{border-color:var(--b2);transform:translateY(-2px)}
+.strc-icon{font-size:1.75rem;display:block;margin-bottom:14px}
+.strc-name{font-family:var(--fd);font-size:.98rem;font-weight:700;margin-bottom:5px}
+.strc-rate{font-family:var(--fm);font-size:.7rem;padding:3px 8px;border-radius:var(--r8);display:inline-block;margin-bottom:10px}
+.strc-desc{font-size:.8rem;color:var(--t1);line-height:1.6}
+
+/* ── DSP TABLE ── */
+#dsps{background:var(--bg0)}
+.tbl-wrap{margin-top:48px;overflow-x:auto;border-radius:var(--r20);border:1px solid var(--b0)}
+table{width:100%;border-collapse:collapse;min-width:620px}
+thead th{background:var(--bg3);padding:14px 18px;text-align:left;font-family:var(--fd);font-size:.78rem;font-weight:600;color:var(--t2);letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid var(--b0)}
+tbody td{padding:14px 18px;font-size:.85rem;border-bottom:1px solid var(--b0);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--bg2)}
+.dsp-cell{display:flex;align-items:center;gap:10px;font-weight:600;font-family:var(--fd)}
+.dsp-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.mono{font-family:var(--fm);font-size:.8rem}
+.jp-tag{display:inline-block;padding:2px 7px;border-radius:var(--rf);font-size:.67rem;background:var(--amber-d);color:var(--amber);font-family:var(--fm)}
+.jp-tag.new{background:var(--indie-d);color:var(--indie)}
+
+/* ── GUIDE ── */
+#guide{background:var(--bg1)}
+.guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:48px}
+.guidec{background:var(--bg2);border:1px solid var(--b0);border-radius:var(--r20);padding:32px}
+.guide-head{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.guide-icon{width:38px;height:38px;border-radius:var(--r12);display:flex;align-items:center;justify-content:center;font-size:1rem}
+.guide-m .guide-icon{background:var(--major-d)}.guide-i .guide-icon{background:var(--indie-d)}
+.guide-title{font-family:var(--fd);font-size:1.05rem;font-weight:700}
+.steps{display:flex;flex-direction:column;gap:0}
+.step{display:flex;gap:14px;padding-bottom:22px;position:relative}
+.step:not(:last-child)::after{content:'';position:absolute;left:17px;top:36px;bottom:0;width:2px;background:var(--b0)}
+.step-num{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:.8rem;font-weight:600;flex-shrink:0;position:relative;z-index:1}
+.guide-m .step-num{background:var(--major-d);color:var(--major);border:1px solid rgba(167,139,250,.3)}
+.guide-i .step-num{background:var(--indie-d);color:var(--indie);border:1px solid rgba(52,211,153,.3)}
+.step-body{padding-top:6px}
+.step-title{font-family:var(--fd);font-size:.9rem;font-weight:600;margin-bottom:3px}
+.step-desc{font-size:.8rem;color:var(--t2);line-height:1.6}
+
+/* ── FOOTER ── */
+footer{background:var(--bg0);border-top:1px solid var(--b0);padding:36px 0}
+.ft-in{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.ft-note{font-size:.78rem;color:var(--t3);line-height:1.6}
+.ft-brand{font-family:var(--fd);font-size:.88rem;color:var(--artist);font-weight:700}
+
+/* ── REVEAL ── */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.reveal.on{opacity:1;transform:none}
+
+/* ── ANIMATIONS ── */
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes flow{to{stroke-dashoffset:-24}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .paths-grid,.calc-grid,.rights-grid,.guide-grid{grid-template-columns:1fr}
+  .str-grid{grid-template-columns:1fr 1fr}
+  .mgmt-grid{grid-template-columns:1fr}
+  .hero-stats{grid-template-columns:1fr;max-width:280px}
+}
+@media(max-width:600px){
+  .nav-links{display:none}
+  .str-grid{grid-template-columns:1fr}
+  .diag-legend{gap:14px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-in">
+    <div class="nav-brand"><span class="dot" style="color:var(--artist)"></span>Artist Music Guide</div>
+    <ul class="nav-links">
+      <li><a href="#ecosystem">エコシステム</a></li>
+      <li><a href="#paths">2つのパス</a></li>
+      <li><a href="#calculator">収益計算</a></li>
+      <li><a href="#rights">権利</a></li>
+      <li><a href="#streams">収益源</a></li>
+      <li><a href="#guide">実践ガイド</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-grid"></div>
+  <div class="wrap">
+    <div class="badge fiu"><span class="dot"></span>アーティスト主体の視点</div>
+    <h1 class="hero-title fiu d1">あなたの音楽が<br><span class="acc">収益になる</span>まで</h1>
+    <p class="hero-sub fiu d2">ストリーミング時代のエコシステムを理解して、権利を守り、収益を最大化しよう。<br>メジャー vs インディー、著作権・原盤権の仕組みをアーティスト目線で完全解説。</p>
+    <div class="hero-stats fiu d3">
+      <div class="hstat">
+        <div class="hstat-val c-major">1〜5%</div>
+        <div class="hstat-lbl">メジャー契約時の<br>アーティスト取り分</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val c-indie">70〜100%</div>
+        <div class="hstat-lbl">インディーズ時の<br>アーティスト取り分</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val c-pink">7.7%</div>
+        <div class="hstat-lbl">DSP収益から<br>著作権管理団体へ</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ECOSYSTEM -->
+<section id="ecosystem" class="sec">
+  <div class="wrap">
+    <span class="eyebrow reveal">Music Ecosystem</span>
+    <h2 class="sec-title reveal">エコシステム全体図</h2>
+    <p class="sec-sub reveal">アーティストを起点に、音楽がどこを通って届き、お金がどのように戻ってくるかを可視化。収益の太さが実際の分配量を表しています。</p>
+    <div class="diag-wrap reveal">
+      <div class="diag-toggle">
+        <button class="on m" onclick="setPath('both')" id="btn-both">全体</button>
+        <button onclick="setPath('major')" id="btn-major">メジャーパス</button>
+        <button onclick="setPath('indie')" id="btn-indie">インディーパス</button>
+      </div>
+      <svg class="diag-svg" viewBox="0 0 900 500" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="aw" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#4B5563"/></marker>
+          <marker id="ag" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#FCD34D"/></marker>
+          <marker id="aa" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#FBBF24"/></marker>
+          <marker id="ap" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#F472B6"/></marker>
+          <filter id="glow"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+
+        <!-- ─── DISTRIBUTION PATHS (gray dashed) ─── -->
+        <!-- Artist → Major -->
+        <path id="p-am" d="M 400,80 Q 240,110 215,175" fill="none" stroke="#374151" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#aw)"/>
+        <!-- Artist → Aggregator -->
+        <path id="p-aa" d="M 500,80 Q 660,110 685,175" fill="none" stroke="#374151" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#aw)"/>
+        <!-- Major → DSP -->
+        <path id="p-md" d="M 245,255 Q 310,300 390,333" fill="none" stroke="#374151" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#aw)"/>
+        <!-- Aggregator → DSP -->
+        <path id="p-ad" d="M 655,255 Q 600,300 510,333" fill="none" stroke="#374151" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#aw)"/>
+
+        <!-- ─── REVENUE FLOWS (gold animated) ─── -->
+        <!-- DSP → Major -->
+        <path id="r-dm" d="M 380,333 Q 300,295 230,255" fill="none" stroke="#FCD34D" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#ag)" opacity=".85">
+          <animate attributeName="stroke-dashoffset" from="26" to="-26" dur="2s" repeatCount="indefinite"/>
+        </path>
+        <!-- Major → Artist (thin — small royalty) -->
+        <path id="r-ma" d="M 198,175 Q 228,115 390,82" fill="none" stroke="#FCD34D" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ag)" opacity=".7">
+          <animate attributeName="stroke-dashoffset" from="20" to="-20" dur="2.5s" repeatCount="indefinite"/>
+        </path>
+        <!-- DSP → Aggregator -->
+        <path id="r-da" d="M 520,333 Q 590,295 660,255" fill="none" stroke="#FCD34D" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#ag)" opacity=".85">
+          <animate attributeName="stroke-dashoffset" from="26" to="-26" dur="2s" repeatCount="indefinite"/>
+        </path>
+        <!-- Aggregator → Artist (thick — large royalty) -->
+        <path id="r-ai" d="M 702,175 Q 672,115 510,82" fill="none" stroke="#FCD34D" stroke-width="4" stroke-dasharray="8 4" marker-end="url(#ag)" opacity=".9">
+          <animate attributeName="stroke-dashoffset" from="24" to="-24" dur="1.5s" repeatCount="indefinite"/>
+        </path>
+
+        <!-- ─── USER PAYMENT ─── -->
+        <path d="M 768,440 L 570,395" fill="none" stroke="#FBBF24" stroke-width="2" marker-end="url(#aa)"/>
+
+        <!-- ─── DSP → JASRAC ─── -->
+        <path d="M 400,413 Q 330,440 280,445" fill="none" stroke="#F472B6" stroke-width="1.5" marker-end="url(#ap)"/>
+        <!-- JASRAC → Artist -->
+        <path d="M 245,428 Q 180,310 400,88" fill="none" stroke="#F472B6" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#ap)" opacity=".65">
+          <animate attributeName="stroke-dashoffset" from="0" to="-16" dur="3s" repeatCount="indefinite"/>
+        </path>
+
+        <!-- ─── NODE: ARTIST ─── -->
+        <g id="n-artist" filter="url(#glow)">
+          <rect x="370" y="28" width="160" height="58" rx="10" fill="#071A18" stroke="#00D4B8" stroke-width="2"/>
+          <rect x="370" y="28" width="160" height="5" rx="3" fill="#00D4B8"/>
+          <text x="450" y="50" text-anchor="middle" fill="#00D4B8" font-size="9" font-family="JetBrains Mono,monospace" letter-spacing="2">ARTIST</text>
+          <text x="450" y="72" text-anchor="middle" fill="#F1F5F9" font-size="15" font-family="Space Grotesk,sans-serif" font-weight="700">あなた</text>
+        </g>
+
+        <!-- ─── NODE: MAJOR LABEL ─── -->
+        <g id="n-major">
+          <rect x="90" y="175" width="160" height="80" rx="10" fill="#130E24" stroke="#A78BFA" stroke-width="1.5"/>
+          <text x="170" y="197" text-anchor="middle" fill="#A78BFA" font-size="8.5" font-family="JetBrains Mono,monospace" letter-spacing="1">MAJOR PATH</text>
+          <text x="170" y="219" text-anchor="middle" fill="#F1F5F9" font-size="13" font-family="Space Grotesk,sans-serif" font-weight="700">メジャーレコード</text>
+          <text x="170" y="238" text-anchor="middle" fill="#CBD5E1" font-size="10" font-family="Noto Sans JP,sans-serif">会社・事務所</text>
+        </g>
+
+        <!-- ─── NODE: AGGREGATOR ─── -->
+        <g id="n-agg">
+          <rect x="650" y="175" width="160" height="80" rx="10" fill="#0C1E16" stroke="#34D399" stroke-width="1.5"/>
+          <text x="730" y="197" text-anchor="middle" fill="#34D399" font-size="8.5" font-family="JetBrains Mono,monospace" letter-spacing="1">INDIE PATH</text>
+          <text x="730" y="219" text-anchor="middle" fill="#F1F5F9" font-size="13" font-family="Space Grotesk,sans-serif" font-weight="700">アグリゲーター</text>
+          <text x="730" y="238" text-anchor="middle" fill="#CBD5E1" font-size="10" font-family="Noto Sans JP,sans-serif">TuneCore / CD Baby</text>
+        </g>
+
+        <!-- ─── NODE: DSP ─── -->
+        <g id="n-dsp">
+          <rect x="345" y="333" width="210" height="80" rx="10" fill="#0B1729" stroke="#60A5FA" stroke-width="1.5"/>
+          <text x="450" y="353" text-anchor="middle" fill="#60A5FA" font-size="8.5" font-family="JetBrains Mono,monospace" letter-spacing="2">DSP PLATFORM</text>
+          <text x="450" y="374" text-anchor="middle" fill="#F1F5F9" font-size="13" font-family="Space Grotesk,sans-serif" font-weight="700">ストリーミングサービス</text>
+          <text x="450" y="393" text-anchor="middle" fill="#94A3B8" font-size="9" font-family="Noto Sans JP,sans-serif">Spotify / Apple Music / Line Music 他</text>
+        </g>
+
+        <!-- ─── NODE: USER ─── -->
+        <g id="n-user">
+          <rect x="748" y="420" width="120" height="52" rx="10" fill="#1A1400" stroke="#FBBF24" stroke-width="1.5"/>
+          <text x="808" y="440" text-anchor="middle" fill="#FCD34D" font-size="8.5" font-family="JetBrains Mono,monospace" letter-spacing="1">LISTENER</text>
+          <text x="808" y="460" text-anchor="middle" fill="#F1F5F9" font-size="13" font-family="Space Grotesk,sans-serif" font-weight="700">リスナー</text>
+        </g>
+
+        <!-- ─── NODE: JASRAC ─── -->
+        <g id="n-jasrac">
+          <rect x="115" y="418" width="164" height="52" rx="10" fill="#1E0C1A" stroke="#F472B6" stroke-width="1.5"/>
+          <text x="197" y="438" text-anchor="middle" fill="#F472B6" font-size="8" font-family="JetBrains Mono,monospace" letter-spacing="1">COPYRIGHT MGT</text>
+          <text x="197" y="458" text-anchor="middle" fill="#F1F5F9" font-size="12" font-family="Noto Sans JP,sans-serif" font-weight="700">JASRAC / NexTone</text>
+        </g>
+
+        <!-- ─── ARROW LABELS ─── -->
+        <text x="278" y="122" fill="#6B7280" font-size="9" font-family="Noto Sans JP,sans-serif" text-anchor="middle">配信委託</text>
+        <text x="625" y="122" fill="#6B7280" font-size="9" font-family="Noto Sans JP,sans-serif" text-anchor="middle">配信委託 + 手数料</text>
+        <text x="314" y="320" fill="#6B7280" font-size="9" font-family="Noto Sans JP,sans-serif" text-anchor="middle">配信</text>
+        <text x="584" y="320" fill="#6B7280" font-size="9" font-family="Noto Sans JP,sans-serif" text-anchor="middle">配信</text>
+        <!-- Revenue labels -->
+        <text x="290" y="290" fill="#FCD34D" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle" font-weight="600">50〜60%</text>
+        <text x="225" y="153" fill="#FCD34D" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle" font-weight="600">1〜5%</text>
+        <text x="610" y="290" fill="#FCD34D" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle" font-weight="600">50〜60%</text>
+        <text x="680" y="153" fill="#FCD34D" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle" font-weight="600">70〜100%</text>
+        <!-- User/JASRAC labels -->
+        <text x="690" y="420" fill="#FBBF24" font-size="9" font-family="Noto Sans JP,sans-serif" text-anchor="middle">月額支払</text>
+        <text x="345" y="450" fill="#F472B6" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle">7.7%</text>
+        <text x="158" y="365" fill="#F472B6" font-size="9" font-family="Noto Sans JP,sans-serif" text-anchor="middle">著作権料</text>
+      </svg>
+
+      <div class="diag-legend">
+        <div class="leg-item"><div class="leg-line" style="background:#374151;border-top:2px dashed #4B5563"></div>配信・契約の流れ</div>
+        <div class="leg-item"><div class="leg-line" style="background:var(--gold)"></div>収益の流れ（太いほど取り分が多い）</div>
+        <div class="leg-item"><div class="leg-line" style="background:var(--pink)"></div>著作権使用料</div>
+        <div class="leg-item"><div class="leg-line" style="background:var(--amber)"></div>リスナーの支払い</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PATHS -->
+<section id="paths" class="sec">
+  <div class="wrap">
+    <span class="eyebrow reveal">Two Paths</span>
+    <h2 class="sec-title reveal">2つのパスを比較する</h2>
+    <p class="sec-sub reveal">どちらのルートを選ぶかで、原盤権の帰属と最終的な収益率が大きく変わります。</p>
+    <div class="paths-grid">
+      <div class="pc pm reveal">
+        <div class="pc-tag tm">Major Path</div>
+        <h3 class="pc-title">メジャーレーベル契約</h3>
+        <p class="pc-desc">レコード会社や事務所が配信・プロモーションを全面サポート。ただし原盤権はレーベルへ移転し、アーティストの収益分配率は低くなります。</p>
+        <div class="rev-block">
+          <div class="rb-label">ストリーミング収益の分配</div>
+          <div class="rb-row">
+            <span class="rb-name">レーベル</span>
+            <div class="rb-track"><div class="rb-fill fm-pct" id="bar-ml-label" style="width:0"></div></div>
+            <span class="rb-val" style="color:var(--major)">95〜99%</span>
+          </div>
+          <div class="rb-row">
+            <span class="rb-name">アーティスト</span>
+            <div class="rb-track"><div class="rb-fill fm-pct" id="bar-ml-artist" style="width:0;opacity:.5"></div></div>
+            <span class="rb-val" style="color:var(--major)">1〜5%</span>
+          </div>
+        </div>
+        <ul class="pro-con-list">
+          <li class="pci"><span class="pci-icon">✅</span>プロモーション・宣伝サポート</li>
+          <li class="pci"><span class="pci-icon">✅</span>レコーディング費用を前払い</li>
+          <li class="pci"><span class="pci-icon">✅</span>業界ネットワークへのアクセス</li>
+          <li class="pci"><span class="pci-icon">⚠️</span>アドバンス回収まで印税ゼロ</li>
+          <li class="pci"><span class="pci-icon">❌</span>原盤権をレーベルに譲渡</li>
+          <li class="pci"><span class="pci-icon">❌</span>契約条件によっては長期拘束</li>
+        </ul>
+      </div>
+      <div class="pc pi reveal">
+        <div class="pc-tag ti">Indie Path</div>
+        <h3 class="pc-title">インディーズ（DIY）</h3>
+        <p class="pc-desc">アグリゲーター（TuneCore・CD Baby等）を経由して自身で配信。すべての権利を保持したまま、収益の大部分を得られます。</p>
+        <div class="rev-block">
+          <div class="rb-label">ストリーミング収益の分配</div>
+          <div class="rb-row">
+            <span class="rb-name">アグリゲーター</span>
+            <div class="rb-track"><div class="rb-fill fi-pct" id="bar-in-agg" style="width:0;opacity:.4"></div></div>
+            <span class="rb-val" style="color:var(--indie)">0〜30%</span>
+          </div>
+          <div class="rb-row">
+            <span class="rb-name">アーティスト</span>
+            <div class="rb-track"><div class="rb-fill fi-pct" id="bar-in-artist" style="width:0"></div></div>
+            <span class="rb-val" style="color:var(--indie)">70〜100%</span>
+          </div>
+        </div>
+        <ul class="pro-con-list">
+          <li class="pci"><span class="pci-icon">✅</span>原盤権を完全保持</li>
+          <li class="pci"><span class="pci-icon">✅</span>収益の70〜100%を受け取り</li>
+          <li class="pci"><span class="pci-icon">✅</span>クリエイティブの自由を維持</li>
+          <li class="pci"><span class="pci-icon">⚠️</span>TuneCore：年間約¥4,000の定額</li>
+          <li class="pci"><span class="pci-icon">⚠️</span>プロモーションは自分で行う</li>
+          <li class="pci"><span class="pci-icon">⚠️</span>初期投資（録音・ジャケット等）が必要</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section id="calculator" class="sec">
+  <div class="wrap">
+    <span class="eyebrow reveal">Revenue Simulator</span>
+    <h2 class="sec-title reveal">収益シミュレーター</h2>
+    <p class="sec-sub reveal">再生数とプラットフォームを選んで、各パスでの収益を比較してみよう。</p>
+    <div class="calc-wrap reveal">
+      <div class="calc-grid">
+        <div>
+          <h3 class="calc-h3">パラメーター設定</h3>
+          <div class="calc-group">
+            <div class="calc-row">
+              <span>月間再生数</span>
+              <span class="calc-val" id="stream-display">100,000 回</span>
+            </div>
+            <input type="range" id="stream-range" min="1000" max="1000000" step="1000" value="100000" oninput="calcUpdate()">
+            <div class="calc-note">スライダーで調整してください</div>
+          </div>
+          <div class="calc-group">
+            <div class="calc-row"><span>プラットフォーム（配信先）</span></div>
+            <select id="platform-sel" onchange="calcUpdate()">
+              <option value="avg">全体平均（¥0.40/再生）</option>
+              <option value="apple">Apple Music（¥1.50/再生）</option>
+              <option value="spotify">Spotify（¥0.30/再生）</option>
+              <option value="line">Line Music（¥0.50/再生）</option>
+              <option value="amazon">Amazon Music（¥0.40/再生）</option>
+              <option value="youtube">YouTube Music（¥0.20/再生）</option>
+            </select>
+          </div>
+          <div class="calc-group">
+            <div class="calc-row"><span>あなたが作詞・作曲者ですか？</span></div>
+            <select id="composer-sel" onchange="calcUpdate()">
+              <option value="yes">はい（JASRAC/NexTone収益あり）</option>
+              <option value="no">いいえ（著作権料は発生しない）</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <h3 class="calc-h3">月間収益の試算</h3>
+          <div class="cres-card">
+            <div><div class="cres-name">メジャーレーベル契約</div><div class="cres-sub">ロイヤルティ率 2.5%（概算）</div></div>
+            <div class="cres-amt am" id="major-res">¥1,000</div>
+          </div>
+          <div class="cres-card">
+            <div><div class="cres-name">インディーズ配信</div><div class="cres-sub">アグリゲーター手数料 15%</div></div>
+            <div class="cres-amt ai" id="indie-res">¥34,000</div>
+          </div>
+          <div class="cres-card" id="jasrac-card">
+            <div><div class="cres-name">著作権料（JASRAC/NexTone）</div><div class="cres-sub">作詞・作曲者として受け取り</div></div>
+            <div class="cres-amt aj" id="jasrac-res">¥4,000</div>
+          </div>
+          <div class="calc-bar-wrap">
+            <div class="cb-title">取り分の比較</div>
+            <div class="cb-row">
+              <span class="cb-lbl">メジャー</span>
+              <div class="cb-track"><div class="cb-fill fm-pct" id="bar-major" style="width:3%"></div></div>
+            </div>
+            <div class="cb-row">
+              <span class="cb-lbl">インディー</span>
+              <div class="cb-track"><div class="cb-fill fi-pct" id="bar-indie" style="width:100%"></div></div>
+            </div>
+          </div>
+          <p class="calc-disc">※ 権利者への支払いレートはDSPや時期によって変動します。メジャー契約のロイヤルティはアドバンス回収後に発生し、契約内容によって大きく異なります。あくまで参考値としてご利用ください。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RIGHTS -->
+<section id="rights" class="sec">
+  <div class="wrap">
+    <span class="eyebrow reveal">Intellectual Property</span>
+    <h2 class="sec-title reveal">権利の仕組みを理解する</h2>
+    <p class="sec-sub reveal">音楽には2つの主要な権利があります。どちらを誰が持つかによって、収益とコントロールが変わります。</p>
+    <div class="rights-grid">
+      <div class="rc rca reveal">
+        <div class="rc-icon">🎵</div>
+        <h3 class="rc-title">著作権（楽曲権）</h3>
+        <div class="rc-en">Copyright / Songwriting Rights</div>
+        <p class="rc-desc">曲のメロディ・歌詞を創った人が持つ権利。作詞家・作曲家が原則として保有し、JASRAC または NexTone を通じて管理されます。</p>
+        <ul class="rc-list">
+          <li class="rc-li"><span class="rc-dot"></span>作詞・作曲した瞬間に自動発生</li>
+          <li class="rc-li"><span class="rc-dot"></span>著作者の死後70年間存続</li>
+          <li class="rc-li"><span class="rc-dot"></span>ストリーミングの7.7%がここに配分</li>
+          <li class="rc-li"><span class="rc-dot"></span>ISRC/ISWC コードで楽曲を識別</li>
+          <li class="rc-li"><span class="rc-dot"></span>カバー曲の利用許諾もここで管理</li>
+        </ul>
+      </div>
+      <div class="rc rcb reveal">
+        <div class="rc-icon">💿</div>
+        <h3 class="rc-title">原盤権（マスター権）</h3>
+        <div class="rc-en">Master Rights / Sound Recording Rights</div>
+        <p class="rc-desc">録音された音源そのものに対する権利。メジャー契約では通常レーベルへ移転します。インディーズなら自分で保持できます。</p>
+        <ul class="rc-list">
+          <li class="rc-li"><span class="rc-dot"></span>録音が完成した時点で発生</li>
+          <li class="rc-li"><span class="rc-dot"></span>メジャー契約では通常レーベルへ譲渡</li>
+          <li class="rc-li"><span class="rc-dot"></span>ストリーミング収益の主な原資</li>
+          <li class="rc-li"><span class="rc-dot"></span>CM・映画への使用許諾を管理</li>
+          <li class="rc-li"><span class="rc-dot"></span>インディーズなら保有し高収益を得る</li>
+        </ul>
+      </div>
+    </div>
+    <div class="mgmt-section reveal">
+      <h3 class="mgmt-title">著作権管理団体の比較</h3>
+      <div class="mgmt-grid">
+        <div class="mgmt-card">
+          <div class="mgmt-name">JASRAC</div>
+          <div class="mgmt-type">一般社団法人 日本音楽著作権協会</div>
+          <p class="mgmt-desc">日本最大の著作権管理団体。ほぼすべての音楽配信サービスと包括契約を締結。手続きや規約が複雑な部分も。著作権をJASRACに信託すると管理が一本化される。</p>
+        </div>
+        <div class="mgmt-card">
+          <div class="mgmt-name">NexTone</div>
+          <div class="mgmt-type">株式会社NexTone（2016年設立）</div>
+          <p class="mgmt-desc">JASRACに次ぐ著作権管理団体。デジタル配信に強く、手続きがシンプル。管理楽曲数は少ないがインディーズアーティストに選ばれるケースが増加。</p>
+        </div>
+        <div class="mgmt-card">
+          <div class="mgmt-name">自己管理（パブリッシャー）</div>
+          <div class="mgmt-type">海外インディー向け選択肢</div>
+          <p class="mgmt-desc">DistroKid や TuneCore Publishing を使い海外での著作権収益を自己管理する方法。日本国内はJASRACやNexToneとの二重管理になるため要注意。</p>
+        </div>
+        <div class="mgmt-card">
+          <div class="mgmt-name">音楽出版社</div>
+          <div class="mgmt-type">Music Publisher</div>
+          <p class="mgmt-desc">著作権管理の代行・ライセンス営業を行う会社。JASRACへの登録・シンクライセンス交渉・海外展開をサポートする。著作権料の一部が手数料として引かれる。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REVENUE STREAMS -->
+<section id="streams" class="sec">
+  <div class="wrap">
+    <span class="eyebrow reveal">Revenue Sources</span>
+    <h2 class="sec-title reveal">アーティストの全収益源</h2>
+    <p class="sec-sub reveal">ストリーミングだけではありません。収益を分散させることでリスクを下げ、収入を安定させましょう。</p>
+    <div class="str-grid">
+      <div class="strc reveal" style="--c:var(--dsp)">
+        <span class="strc-icon">🎧</span>
+        <div class="strc-name">ストリーミング配信</div>
+        <div class="strc-rate" style="background:var(--dsp-d);color:var(--dsp)">¥0.2〜1.5 / 再生</div>
+        <p class="strc-desc">Spotify・Apple Music等DSPからの再生ごとの収益。インディーズなら高い取り分を確保できる主力収益源。</p>
+      </div>
+      <div class="strc reveal" style="--c:var(--pink)">
+        <span class="strc-icon">©️</span>
+        <div class="strc-name">著作権使用料</div>
+        <div class="strc-rate" style="background:var(--pink-d);color:var(--pink)">DSP収益の 7.7%</div>
+        <p class="strc-desc">JASRAC/NexToneを通じて作詞・作曲者へ分配。演奏・放送・カラオケ利用でも発生する安定収益。</p>
+      </div>
+      <div class="strc reveal">
+        <span class="strc-icon">🎤</span>
+        <div class="strc-name">ライブ・コンサート</div>
+        <div class="strc-rate" style="background:rgba(255,255,255,.07);color:var(--t2)">チケット収益</div>
+        <p class="strc-desc">アーティスト収益の柱。グッズ販売も含めた現場収益はストリーミング単価より高く、ファンとの直接接点にも。</p>
+      </div>
+      <div class="strc reveal">
+        <span class="strc-icon">🎬</span>
+        <div class="strc-name">シンクライセンス</div>
+        <div class="strc-rate" style="background:rgba(255,255,255,.07);color:var(--t2)">CM / 映画 / ゲーム</div>
+        <p class="strc-desc">映像・CM・ゲームへの楽曲使用許諾料。原盤権を持っていれば交渉・許可を自分でコントロールできる。</p>
+      </div>
+      <div class="strc reveal">
+        <span class="strc-icon">▶️</span>
+        <div class="strc-name">YouTube / Content ID</div>
+        <div class="strc-rate" style="background:rgba(255,255,255,.07);color:var(--t2)">¥0.05〜0.2 / 再生</div>
+        <p class="strc-desc">公式チャンネルの広告収益に加え、Content IDで他ユーザーの動画に使われた場合にも収益を回収できる。</p>
+      </div>
+      <div class="strc reveal">
+        <span class="strc-icon">👕</span>
+        <div class="strc-name">マーチャンダイズ</div>
+        <div class="strc-rate" style="background:rgba(255,255,255,.07);color:var(--t2)">利益率 30〜60%</div>
+        <p class="strc-desc">Tシャツ・写真集・限定グッズ等。ファンへの直販が最も利益率が高い。Spotify Merch連携も可能。</p>
+      </div>
+      <div class="strc reveal">
+        <span class="strc-icon">💰</span>
+        <div class="strc-name">ファンサポート（D2F）</div>
+        <div class="strc-rate" style="background:rgba(255,255,255,.07);color:var(--t2)">Patreon / BOOTH 他</div>
+        <p class="strc-desc">Patreon・FANBOX・BOOTHなどでファンから直接サポートを受ける形式。サブスクやデジタルDL販売も有効。</p>
+      </div>
+      <div class="strc reveal">
+        <span class="strc-icon">📻</span>
+        <div class="strc-name">演奏権収益（JASRAC）</div>
+        <div class="strc-rate" style="background:rgba(255,255,255,.07);color:var(--t2)">カラオケ / BGM 等</div>
+        <p class="strc-desc">カラオケ店・BGMサービス・ラジオ放送での使用料。JASRAC登録済みなら自動的に徴収・分配される。</p>
+      </div>
+      <div class="strc reveal">
+        <span class="strc-icon">🤝</span>
+        <div class="strc-name">ブランドタイアップ</div>
+        <div class="strc-rate" style="background:rgba(255,255,255,.07);color:var(--t2)">スポンサー / コラボ</div>
+        <p class="strc-desc">SNSフォロワーや再生数をベースにした企業コラボ。知名度が上がるほど単価も上昇する。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DSP COMPARISON -->
+<section id="dsps" class="sec">
+  <div class="wrap">
+    <span class="eyebrow reveal">Platform Data</span>
+    <h2 class="sec-title reveal">DSPプラットフォーム比較</h2>
+    <p class="sec-sub reveal">主要ストリーミングサービスの特徴と権利者へのレート比較。日本市場の規模感を把握しておきましょう。</p>
+    <div class="tbl-wrap reveal">
+      <table>
+        <thead>
+          <tr>
+            <th>プラットフォーム</th>
+            <th>推定レート（権利者受取）</th>
+            <th>月額（日本）</th>
+            <th>特徴</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="dsp-cell"><div class="dsp-dot" style="background:#1DB954"></div>Spotify</div></td>
+            <td class="mono">¥0.25〜0.40 / 再生</td>
+            <td class="mono">¥980</td>
+            <td>世界最大・プレイリスト文化・ポッドキャスト統合</td>
+          </tr>
+          <tr>
+            <td><div class="dsp-cell"><div class="dsp-dot" style="background:#FC3C44"></div>Apple Music</div></td>
+            <td class="mono">¥1.00〜1.50 / 再生</td>
+            <td class="mono">¥1,080</td>
+            <td>高単価・ロスレス対応・Beats 1 ラジオ展開</td>
+          </tr>
+          <tr>
+            <td><div class="dsp-cell"><div class="dsp-dot" style="background:#00B9E4"></div>LINE MUSIC <span class="jp-tag">JP</span></div></td>
+            <td class="mono">¥0.40〜0.60 / 再生</td>
+            <td class="mono">¥960</td>
+            <td>国内ユーザー多数・LINE統合・テーマ曲機能</td>
+          </tr>
+          <tr>
+            <td><div class="dsp-cell"><div class="dsp-dot" style="background:#FF9900"></div>Amazon Music</div></td>
+            <td class="mono">¥0.35〜0.45 / 再生</td>
+            <td class="mono">¥980</td>
+            <td>Prime会員に無制限付帯・Echo デバイス連携</td>
+          </tr>
+          <tr>
+            <td><div class="dsp-cell"><div class="dsp-dot" style="background:#FF0000"></div>YouTube Music</div></td>
+            <td class="mono">¥0.15〜0.25 / 再生</td>
+            <td class="mono">¥980</td>
+            <td>動画コンテンツと連携・Content ID で広告収益も</td>
+          </tr>
+          <tr>
+            <td><div class="dsp-cell"><div class="dsp-dot" style="background:#8B5CF6"></div>AWA <span class="jp-tag">JP</span></div></td>
+            <td class="mono">¥0.30〜0.50 / 再生</td>
+            <td class="mono">¥960</td>
+            <td>国内特化・歌詞同期・J-POP・アニメに強い</td>
+          </tr>
+          <tr>
+            <td><div class="dsp-cell"><div class="dsp-dot" style="background:#FEAA2D"></div>Deezer</div></td>
+            <td class="mono">¥0.30〜0.45 / 再生</td>
+            <td class="mono">¥1,100</td>
+            <td>HiFi音質・Flow機能・欧州発の老舗サービス</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- GUIDE -->
+<section id="guide" class="sec">
+  <div class="wrap">
+    <span class="eyebrow reveal">Action Guide</span>
+    <h2 class="sec-title reveal">今日からできる実践ガイド</h2>
+    <p class="sec-sub reveal">どちらのパスを選ぶにしても、まず権利とデータを整備することが収益最大化の第一歩です。</p>
+    <div class="guide-grid">
+      <div class="guidec guide-m reveal">
+        <div class="guide-head">
+          <div class="guide-icon">🏢</div>
+          <div class="guide-title" style="color:var(--major)">メジャー契約を検討する場合</div>
+        </div>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-title">契約書を弁護士に確認させる</div><div class="step-desc">印税率・アドバンス額・原盤権の帰属・契約期間を必ず専門家にレビューしてもらう。</div></div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-title">アドバンスの回収条件を把握する</div><div class="step-desc">録音費・プロモーション費の回収方法と、どの時点から印税が入るかを明確にする。</div></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-body"><div class="step-title">著作権（楽曲）は手放さない</div><div class="step-desc">メジャー契約でも作詞・作曲した楽曲の著作権はアーティスト側で保持できる。JASRAC/NexToneへ自分で登録。</div></div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-body"><div class="step-title">キャリア後半の権利返還を交渉する</div><div class="step-desc">原盤権の返還条件（例：10年後に返還）を契約段階で盛り込むことを検討する。</div></div></div>
+        </div>
+      </div>
+      <div class="guidec guide-i reveal">
+        <div class="guide-head">
+          <div class="guide-icon">🎸</div>
+          <div class="guide-title" style="color:var(--indie)">インディーズで始める場合</div>
+        </div>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-title">JASRAC または NexTone に登録する</div><div class="step-desc">作詞・作曲した楽曲を管理団体に登録。ストリーミング以外（カラオケ・BGM）からも収益が発生する。</div></div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-title">アグリゲーターを比較して選ぶ</div><div class="step-desc">TuneCore（定額・100%）やCD Baby（収益分配型・一生涯配信）など目的に合わせて選択する。</div></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-body"><div class="step-title">ISRC コードを楽曲に付番する</div><div class="step-desc">アグリゲーターが自動付与することが多いが、楽曲の正確なデータ管理・収益追跡のために必ず確認する。</div></div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-body"><div class="step-title">YouTube に Content ID を設定する</div><div class="step-desc">DistroKid や CD Baby のContent ID連携を有効化し、第三者が楽曲を使った動画からも収益を回収。</div></div></div>
+          <div class="step"><div class="step-num">5</div><div class="step-body"><div class="step-title">複数収益源を育てる</div><div class="step-desc">ストリーミングだけでなくライブ・グッズ・ファン支援（Patreon/BOOTH）を並行して展開する。</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="ft-in">
+      <p class="ft-note">数値は概算・参考値です。契約・配信条件は各社・時期によって変動します。重要な判断は専門家へご相談ください。<br>© 2025 Artist Music Guide — GitHub Pages で公開</p>
+      <div class="ft-brand">🎵 Artist Music Guide</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ── REVEAL ON SCROLL ── */
+const obs = new IntersectionObserver(es => {
+  es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); obs.unobserve(e.target); }});
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+/* ── PATH BARS (animate on visibility) ── */
+function animateBars(){
+  setTimeout(() => {
+    const el = (id, w) => { const e=document.getElementById(id); if(e) e.style.width=w; };
+    el('bar-ml-label','96%'); el('bar-ml-artist','4%');
+    el('bar-in-agg','20%'); el('bar-in-artist','85%');
+  }, 400);
+}
+const pathObs = new IntersectionObserver(es => {
+  es.forEach(e => { if(e.isIntersecting){ animateBars(); pathObs.unobserve(e.target); }});
+}, { threshold: 0.3 });
+const pathSec = document.getElementById('paths');
+if (pathSec) pathObs.observe(pathSec);
+
+/* ── DIAGRAM TOGGLE ── */
+function setPath(mode) {
+  const ids = {
+    major: ['p-am','p-md','r-dm','r-ma','n-major'],
+    indie: ['p-aa','p-ad','r-da','r-ai','n-agg'],
+    both: ['p-am','p-md','r-dm','r-ma','n-major','p-aa','p-ad','r-da','r-ai','n-agg']
+  };
+  const all = ['p-am','p-md','r-dm','r-ma','n-major','p-aa','p-ad','r-da','r-ai','n-agg'];
+  all.forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.style.opacity = mode === 'both' ? '1' : '0.12';
+  });
+  if(mode !== 'both') ids[mode].forEach(id => { const el = document.getElementById(id); if(el) el.style.opacity='1'; });
+  const btns = document.querySelectorAll('.diag-toggle button');
+  btns.forEach(b => b.classList.remove('on','m','i'));
+  const map = { both:'btn-both', major:'btn-major', indie:'btn-indie' };
+  const active = document.getElementById(map[mode]);
+  if(active){ active.classList.add('on'); if(mode==='major') active.classList.add('m'); if(mode==='indie') active.classList.add('i'); }
+}
+
+/* ── CALCULATOR ── */
+const rates = { avg:.40, apple:1.50, spotify:.30, line:.50, amazon:.40, youtube:.20 };
+function calcUpdate() {
+  const streams = parseInt(document.getElementById('stream-range').value);
+  const platform = document.getElementById('platform-sel').value;
+  const isComposer = document.getElementById('composer-sel').value === 'yes';
+  const base = rates[platform] || .40;
+  const majorInc = Math.round(streams * base * 0.025);
+  const indieInc = Math.round(streams * base * 0.85);
+  const jasracInc = isComposer ? Math.round(streams * 0.04) : 0;
+  document.getElementById('stream-display').textContent = streams.toLocaleString() + ' 回';
+  document.getElementById('major-res').textContent = '¥' + majorInc.toLocaleString();
+  document.getElementById('indie-res').textContent = '¥' + indieInc.toLocaleString();
+  document.getElementById('jasrac-res').textContent = isComposer ? '¥' + jasracInc.toLocaleString() : '— （該当なし）';
+  document.getElementById('jasrac-card').style.opacity = isComposer ? '1' : '.5';
+  const max = Math.max(majorInc, indieInc, 1);
+  document.getElementById('bar-major').style.width = Math.max((majorInc / max) * 100, 1) + '%';
+  document.getElementById('bar-indie').style.width = Math.max((indieInc / max) * 100, 1) + '%';
+}
+calcUpdate();
+
+/* ── SMOOTH NAV HIGHLIGHT ── */
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) cur = s.id; });
+  navLinks.forEach(l => { l.style.color = l.getAttribute('href') === '#'+cur ? 'var(--t0)' : ''; });
+}, { passive: true });
+</script>
+</body>
+</html>
